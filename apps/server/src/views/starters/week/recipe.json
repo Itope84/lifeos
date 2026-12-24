@@ -1,0 +1,31 @@
+{
+  "name": "My week",
+  "job": "See what a day holds before agreeing to anything",
+  "icon": "calendar-dots",
+  "tint": "#3d7ea6",
+  "reads": {
+    "calendar": {
+      "app": "lifeos",
+      "op": "calendar",
+      "args": { "days": 7 },
+      "every": 600,
+      "onFail": "last"
+    },
+    "tasks": { "app": "lifeos", "op": "tasks", "onFail": "last" },
+    "weather": { "app": "lifeos", "op": "weather", "onFail": "last" }
+  },
+  "actions": {
+    "add": {
+      "app": "lifeos",
+      "op": "task_add",
+      "args": { "text": "$text", "due": "$due" },
+      "then": ["tasks"]
+    },
+    "tick": {
+      "app": "lifeos",
+      "op": "task_update",
+      "args": { "id": "$id", "done": "$done" },
+      "then": ["tasks"]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "reads": {
+    "tasks": [
+      {
+        "id": "t2",
+        "text": "Renew the car insurance before it runs out",
+        "kind": "task",
+        "due": "2026-12-21",
+        "done": false,
+        "note": "Last year’s was with the same people as the house."
+      },
+      {
+        "id": "t1",
+        "text": "Post the parcel",
+        "kind": "task",
+        "due": "2026-12-23",
+        "done": false
+      },
+      {
+        "id": "t3",
+        "text": "Fix the bathroom shelf",
+        "kind": "task",
+        "done": false
+      }
+    ],
+    "board": {
+      "headline": "",
+      "needsYou": [
+        {
+          "text": "Reply to the school about Friday",
+          "detail": "They asked yesterday",
+          "from": "Mail"
+        }
+      ],
+      "today": [],
+      "pickUpNext": [],
+      "worthKnowing": []
+    }
+  }
+}

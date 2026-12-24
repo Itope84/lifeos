@@ -1,0 +1,102 @@
+{
+  "reads": {
+    "calendar": {
+      "events": [
+        {
+          "start": "2026-12-23T09:00:00.000Z",
+          "end": "2026-12-23T10:00:00.000Z",
+          "allDay": false,
+          "summary": "Team planning"
+        },
+        {
+          "start": "2026-12-23T13:00:00.000Z",
+          "end": "2026-12-23T14:00:00.000Z",
+          "allDay": false,
+          "summary": "Lunch with Sam",
+          "location": "The Corner Café"
+        },
+        {
+          "start": "2026-12-23T17:00:00.000Z",
+          "end": "2026-12-23T19:00:00.000Z",
+          "allDay": false,
+          "summary": "Parents’ evening"
+        },
+        {
+          "start": "2026-12-24T10:00:00.000Z",
+          "end": "2026-12-24T11:00:00.000Z",
+          "allDay": false,
+          "summary": "Dentist",
+          "location": "High Street"
+        },
+        {
+          "start": "2026-12-25T00:00:00.000Z",
+          "end": "2026-12-26T00:00:00.000Z",
+          "allDay": true,
+          "summary": "Bank holiday"
+        },
+        {
+          "start": "2026-12-26T09:00:00.000Z",
+          "end": "2026-12-26T15:00:00.000Z",
+          "allDay": false,
+          "summary": "Offsite"
+        },
+        {
+          "start": "2026-12-26T18:00:00.000Z",
+          "end": "2026-12-26T19:00:00.000Z",
+          "allDay": false,
+          "summary": "Call home"
+        },
+        {
+          "start": "2026-12-28T11:00:00.000Z",
+          "end": "2026-12-28T13:00:00.000Z",
+          "allDay": false,
+          "summary": "Football"
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "text": "Post the parcel",
+        "kind": "task",
+        "due": "2026-12-23",
+        "done": false
+      },
+      {
+        "id": "t2",
+        "text": "Renew the car insurance",
+        "kind": "task",
+        "due": "2026-12-21",
+        "done": false
+      }
+    ],
+    "weather": {
+      "place": "Home",
+      "now": {},
+      "hours": [],
+      "days": [
+        {
+          "date": "2026-12-23",
+          "minC": 3,
+          "maxC": 9,
+          "rainPct": 70,
+          "sky": "rain"
+        },
+        {
+          "date": "2026-12-24",
+          "minC": 4,
+          "maxC": 10,
+          "rainPct": 20,
+          "sky": "partly cloudy"
+        },
+        {
+          "date": "2026-12-25",
+          "minC": 5,
+          "maxC": 11,
+          "rainPct": 20,
+          "sky": "partly cloudy"
+        }
+      ]
+    }
+  }
+}

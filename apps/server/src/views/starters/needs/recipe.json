@@ -1,0 +1,36 @@
+{
+  "name": "Needs me",
+  "job": "Clear what's waiting on you, one thing at a time",
+  "icon": "hand-waving",
+  "tint": "#c0582f",
+  "reads": {
+    "tasks": { "app": "lifeos", "op": "tasks", "onFail": "last" },
+    "board": { "app": "lifeos", "op": "home", "onFail": "last" }
+  },
+  "actions": {
+    "done": {
+      "app": "lifeos",
+      "op": "task_update",
+      "args": { "id": "$id", "done": "$done" },
+      "then": ["tasks"]
+    },
+    "tomorrow": {
+      "app": "lifeos",
+      "op": "task_update",
+      "args": { "id": "$id", "due": "$today+1" },
+      "then": ["tasks"]
+    },
+    "week": {
+      "app": "lifeos",
+      "op": "task_update",
+      "args": { "id": "$id", "due": "$today+7" },
+      "then": ["tasks"]
+    },
+    "due": {
+      "app": "lifeos",
+      "op": "task_update",
+      "args": { "id": "$id", "due": "$due" },
+      "then": ["tasks"]
+    }
+  }
+}

@@ -1,0 +1,769 @@
+/* The look every view starts from: LifeOS's colours, the view's own tint, and touch-sized parts. */
+:root {
+  color-scheme: light dark;
+  --canvas: #faf9f7;
+  --card: #ffffff;
+  --ink: #1d1d1b;
+  --ink2: #3a3936;
+  --ink3: #6b6a66;
+  --ink4: #8f8d88;
+  --rule: #e8e4df;
+  --border: #e0dbd5;
+  --green: #3f7d5f;
+  --amber: #a8701f;
+  --red: #b84444;
+  --accent: #c0582f;
+  --onTint: #ffffff;
+  --tint: var(--tint0, #c0582f);
+  --bg: color-mix(in oklab, var(--tint) 6%, var(--canvas));
+  --fill: color-mix(in oklab, var(--ink) 6%, transparent);
+  --fill2: color-mix(in oklab, var(--ink) 11%, transparent);
+  --soft: color-mix(in oklab, var(--tint) 14%, transparent);
+  --shadow: 0 1px 2px rgb(40 30 20 / 0.05), 0 6px 20px rgb(40 30 20 / 0.05);
+  --top: 64px;
+  --bottom: 34px;
+  --side: 20px;
+  --r: 24px;
+  --spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --ease: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --round: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #161614;
+    --card: #22221f;
+    --ink: #eceae4;
+    --ink2: #cfccc5;
+    --ink3: #a3a19a;
+    --ink4: #8a887f;
+    --rule: #2c2c28;
+    --border: #3a3935;
+    --green: #8db5a1;
+    --amber: #e0a75e;
+    --red: #e07070;
+    --accent: #e07a52;
+    --onTint: #14110f;
+    --tint: color-mix(in oklab, var(--tint0, #e07a52) 72%, white);
+    --bg: color-mix(in oklab, var(--tint) 5%, var(--canvas));
+    --fill: color-mix(in oklab, var(--ink) 9%, transparent);
+    --fill2: color-mix(in oklab, var(--ink) 16%, transparent);
+    --shadow: none;
+    --card: color-mix(in oklab, var(--tint) 7%, #282825);
+  }
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font:
+    400 16px / 1.4 -apple-system,
+    system-ui,
+    "Helvetica Neue",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+#app {
+  padding: calc(var(--top) + 8px) var(--side) calc(var(--bottom) + 24px);
+}
+/* One fixed screen that never scrolls: things you use in the moment. */
+#app:has(> .screen) {
+  padding: 0;
+}
+.screen {
+  height: 100dvh;
+  padding: calc(var(--top) + 8px) var(--side) calc(var(--bottom) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+.title {
+  font-size: 30px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2,
+.head {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.hero {
+  font: 700 72px / 1 var(--round);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.big {
+  font: 700 40px / 1.05 var(--round);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink3);
+}
+.dim {
+  color: var(--ink3);
+}
+.faint {
+  color: var(--ink4);
+}
+.tint {
+  color: var(--tint);
+}
+.green {
+  color: var(--green);
+}
+.amber {
+  color: var(--amber);
+}
+.red {
+  color: var(--red);
+}
+.caps {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stack.loose {
+  gap: 28px;
+}
+.stack.tight {
+  gap: 4px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row.top {
+  align-items: flex-start;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.center {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--min, 150px), 1fr));
+  gap: 12px;
+}
+.scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 0 calc(var(--side) * -1);
+  padding: 2px var(--side);
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.scroll > * {
+  flex: none;
+  scroll-snap-align: center;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.clip {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lines2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: var(--fill);
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.chip.tint {
+  background: var(--soft);
+  color: var(--tint);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--tint);
+  outline-offset: 2px;
+}
+.btn,
+.tile,
+.check,
+.pressable {
+  transition:
+    transform 0.28s var(--spring),
+    background-color 0.25s,
+    color 0.25s,
+    opacity 0.2s;
+}
+.btn:active,
+.tile:active,
+.pressable:active {
+  transform: scale(0.965);
+  transition-duration: 0.08s;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 99px;
+  font-weight: 620;
+  background: var(--fill2);
+  text-align: center;
+  white-space: nowrap;
+}
+.btn.main {
+  background: var(--tint);
+  color: var(--onTint);
+}
+.btn.quiet {
+  background: none;
+  color: var(--ink3);
+  padding: 0 12px;
+}
+.btn.danger {
+  background: color-mix(in oklab, var(--red) 15%, transparent);
+  color: var(--red);
+}
+.btn.big {
+  font:
+    680 22px / 1 -apple-system,
+    system-ui;
+  letter-spacing: -0.02em;
+  min-height: 76px;
+  width: 100%;
+  border-radius: 30px;
+}
+.btn.wide {
+  width: 100%;
+}
+.btn:disabled,
+.tile:disabled {
+  opacity: 0.4;
+}
+.btn.round {
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.btn .spin,
+.spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 104px;
+  padding: 15px;
+  border-radius: var(--r);
+  background: var(--fill);
+}
+.tile b {
+  display: block;
+  font-weight: 620;
+  line-height: 1.2;
+}
+.tile small {
+  font-size: 13.5px;
+  color: var(--ink3);
+}
+.tile .ic {
+  color: var(--ink3);
+  transition: color 0.25s;
+}
+.tile.on {
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.tile.on .ic {
+  color: var(--c, var(--tint));
+}
+.fill {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--fill2);
+  min-height: 60px;
+  touch-action: pan-y;
+  outline-offset: 2px;
+}
+.fill.v {
+  touch-action: none;
+  min-height: 180px;
+  width: 84px;
+  border-radius: 30px;
+}
+.fill > i {
+  position: absolute;
+  inset: 0;
+  background: var(--c, color-mix(in oklab, var(--tint) 34%, transparent));
+  transition: transform 0.35s var(--ease);
+}
+.fill.v > i {
+  background: var(--c, var(--tint));
+}
+/* The grip rides the edge, so it reads as something to drag. */
+.fill > i::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 4px;
+  height: min(26px, 50%);
+  margin-top: max(-13px, -25%);
+  border-radius: 9px;
+  background: var(--tint);
+}
+.fill.v > i::after {
+  top: 10px;
+  right: auto;
+  left: 50%;
+  width: 30px;
+  height: 4px;
+  margin: 0 0 0 -15px;
+  background: rgb(0 0 0 / 0.28);
+}
+.fill.drag > i {
+  transition: none;
+}
+.fill > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-height: inherit;
+  padding: 0 18px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.fill.v > div {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px 8px;
+  text-align: center;
+  transition: color 0.25s;
+}
+.fill.v.over > div {
+  color: #1f1a12;
+}
+.fill.off {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stepper button {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fill2);
+  display: grid;
+  place-items: center;
+  transition: transform 0.28s var(--spring);
+}
+.stepper button:active {
+  transform: scale(0.9);
+}
+.stepper.big button {
+  width: 72px;
+  height: 72px;
+}
+.stepper .val {
+  text-align: center;
+}
+.stepper .val small {
+  display: block;
+  font:
+    550 14px / 1.3 -apple-system,
+    system-ui;
+  letter-spacing: 0;
+  color: var(--ink3);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 0;
+}
+.check .box {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--ink4);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition: all 0.3s var(--spring);
+}
+.check.on .box {
+  background: var(--tint);
+  border-color: var(--tint);
+  color: var(--onTint);
+  transform: scale(1.06);
+}
+.check .txt {
+  transition: opacity 0.25s;
+}
+.check.on .txt {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.check + .check {
+  border-top: 1px solid var(--rule);
+}
+.segs {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--fill);
+  border-radius: 99px;
+}
+.segs button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 580;
+  color: var(--ink3);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+  white-space: nowrap;
+}
+.segs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.bar {
+  height: 8px;
+  border-radius: 9px;
+  background: var(--fill2);
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--c, var(--tint));
+  transition: width 0.6s var(--ease);
+}
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.ring > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ring > svg circle {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s var(--ease);
+}
+.chart {
+  position: relative;
+  touch-action: pan-y;
+}
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+.chart .axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink4);
+  margin-top: 6px;
+}
+.chart .bub {
+  position: absolute;
+  top: -6px;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.map {
+  position: relative;
+}
+.map > * {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 11px;
+  transition: all 0.5s var(--ease);
+}
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.38);
+  z-index: 40;
+  animation: fade 0.25s;
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  background: var(--card);
+  border-radius: 32px 32px 0 0;
+  padding: 12px var(--side) calc(var(--bottom) + 18px);
+  max-height: 82dvh;
+  overflow-y: auto;
+  animation: rise 0.42s var(--ease);
+  box-shadow: 0 -10px 50px rgb(0 0 0 / 0.2);
+}
+.sheet::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--fill2);
+  margin: 0 auto 16px;
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.appear {
+  animation: appear 0.5s var(--ease) both;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 48px 16px;
+  min-height: 40dvh;
+}
+.empty .ic {
+  color: var(--tint);
+}
+.wait {
+  border-radius: var(--r);
+  background:
+    linear-gradient(100deg, var(--fill) 40%, var(--fill2) 50%, var(--fill) 60%) 0 0 / 300% 100%;
+  animation: wait 1.4s linear infinite;
+  min-height: 90px;
+}
+@keyframes wait {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.deck {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.deck > .top {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  will-change: transform;
+}
+.deck .verdict {
+  position: absolute;
+  top: 20px;
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-weight: 700;
+  color: #fff;
+  opacity: 0;
+}
+.hold {
+  position: relative;
+  overflow: hidden;
+}
+.hold > i {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.28);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hold.down > i {
+  transform: scaleX(1);
+  transition: transform var(--t, 0.9s) linear;
+}
+.ic {
+  display: inline-flex;
+  flex: none;
+}
+.ic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--fill);
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+input:focus,
+textarea:focus {
+  box-shadow: inset 0 0 0 2px var(--tint);
+}
+::placeholder {
+  color: var(--ink4);
+}
+input[type="range"] {
+  padding: 0;
+  accent-color: var(--tint);
+}
+.pointed {
+  position: absolute;
+  z-index: 90;
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.16);
+  pointer-events: none;
+  animation: fade 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

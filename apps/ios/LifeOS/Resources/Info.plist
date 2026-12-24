@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AppIdentifierPrefix</key>
+	<string>$(AppIdentifierPrefix)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.example.lifeos</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>lifeos</string></array>
+		</dict>
+	</array>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Alarms from your LifeOS tasks ring like the Clock app's.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>LifeOS checks it's you before showing a saved card, sign-in or your details.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>LifeOS uses your location for weather where you are and when you ask where you are.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>So "tell me when I'm near…" works with LifeOS closed.</string>
+	<key>UIAppFonts</key>
+	<array><string>Phosphor-Fill.ttf</string></array>
+	<key>UIBackgroundModes</key>
+	<array><string>audio</string></array>
+</dict>
+</plist>

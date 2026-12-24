@@ -1,0 +1,67 @@
+/* A live block in a chat: the chat's own ground shows through, it's as tall as what's in it, and it sits in the
+   chat's reading column, so type is a step smaller and nothing is fixed to a screen. */
+html,
+body {
+  background: transparent;
+}
+body {
+  min-height: 0;
+  overflow: hidden;
+}
+#app,
+#app:has(> .screen) {
+  padding: 1px;
+  overflow: hidden;
+}
+:root {
+  --top: 0px;
+  --bottom: 0px;
+  --side: 0px;
+  --r: 18px;
+  --shadow: none;
+}
+/* The chat's own cards, not tinted ones. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #22221f;
+  }
+}
+.screen {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+}
+.card {
+  border: 1px solid var(--border);
+}
+h1,
+.title {
+  font-size: 23px;
+}
+h2,
+.head {
+  font-size: 18px;
+}
+.hero {
+  font-size: 48px;
+}
+.big {
+  font-size: 30px;
+}
+/* What slides up over a whole view opens in place here. */
+.scrim {
+  display: none;
+}
+.sheet {
+  position: static;
+  max-height: none;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  animation: fade 0.25s;
+}
+.sheet::before {
+  display: none;
+}

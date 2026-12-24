@@ -1,0 +1,33 @@
+<style>
+  .days { display: flex; gap: 5px; }
+  .d { flex: 1; min-width: 0; padding: 10px 0 9px; border-radius: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: background-color .25s, color .25s; }
+  .d small { font-size: 12.5px; color: var(--ink3); font-weight: 580; } .d b { font: 700 21px/1 var(--round); }
+  .d[aria-pressed=true] { background: var(--tint); color: var(--onTint); } .d[aria-pressed=true] small { color: inherit; opacity: .85; }
+  .d i { display: block; width: 5px; border-radius: 9px; background: currentColor; opacity: .5; }
+  .ev { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 11px 0; }
+  .ev .t { font-size: 14px; color: var(--ink3); padding-top: 2px; } .ev .b { border-left: 4px solid var(--tint); border-radius: 3px; padding-left: 13px; } .ev.past { opacity: .42; }
+  .free { margin: 2px 0 2px 66px; padding: 9px 14px; border-radius: 14px; background: var(--fill); font-size: 14px; color: var(--ink3); }
+</style>
+<script>
+const gap = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 6e4); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+const AddTask = ({ day: d }) => { const [t, set] = useState(''); const go = async () => { const x = t.trim(); if (!x) return; set(''); const r = await act('add', { text: x, due: d }); if (['failed', 'refused'].includes(r.status)) set(x); };
+  return html`<form onSubmit=${(e) => { e.preventDefault(); go(); }} class="row"><input value=${t} onInput=${(e) => set(e.target.value)} placeholder=${`Something to do ${when(d)}?`} enterkeyhint="done" style="border-radius:99px" />${t.trim() && html`<${Button} round tone="main" icon="plus" label="Add it" onPress=${go} />`}</form>`; };
+const Week = ({ data, status, sel, set }) => {
+  const now = useNow(60000), days7 = Array.from({ length: 7 }, (_, i) => ymd(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + i)));
+  const evs = data.calendar?.events ?? null, tasks = data.tasks ?? [];
+  const on = (d) => (evs ?? []).filter((e) => ymd(e.start) <= d && (e.allDay ? ymd(new Date(new Date(e.end) - 1)) >= d : ymd(e.end) >= d && !(ymd(e.end) === d && time(e.end) === '00:00' && ymd(e.start) !== d)));
+  const list = on(sel), allDay = list.filter((e) => e.allDay), timed = list.filter((e) => !e.allDay);
+  const todo = tasks.filter((t) => { const k = t.due ?? t.remindAt; return k && (ymd(k) === sel || (sel === days7[0] && ymd(k) < sel && !t.done)); });
+  const wx = data.weather?.days?.find((x) => x.date === sel);
+  const busy = timed.reduce((n, e) => n + (new Date(e.end) - new Date(e.start)) / 36e5, 0);
+  return html`<div class="stack loose"><div class="days" role="group" aria-label="Day">${days7.map((d) => { const n = on(d).filter((e) => !e.allDay).length; return html`<button key=${d} class="d" aria-pressed=${d === sel} aria-label=${`${day(d)}, ${evs ? plural(n, 'event') : ''}`} onClick=${() => { haptic('tick'); set(d); }}><small>${day(d, { weekday: 'short' })}</small><b>${Number(d.slice(8))}</b><i style=${{ height: 3 + Math.min(n, 5) * 4, opacity: n ? 0.55 : 0.15 }}></i></button>`; })}</div>
+    <div key=${sel} class="appear"><h1 style="font-size:36px">${days(sel) < 2 ? when(sel).replace(/^./, (c) => c.toUpperCase()) : day(sel, { weekday: 'long' })}</h1>
+      <p class="dim" style="margin-top:6px">${[evs ? (timed.length ? (busy >= 5 ? 'A full day' : `${plural(timed.length, 'thing')} on`) : 'Nothing booked') : '', wx && `${wx.minC} to ${wx.maxC}°, ${wx.sky}${wx.rainPct >= 50 && !/rain|drizzle|shower|storm/.test(wx.sky) ? `, ${wx.rainPct}% chance of rain` : ''}`].filter(Boolean).join('. ')}</p></div>
+    <${Need} read="calendar" what="your calendar">${() => (list.length ? html`<div key=${sel}>${allDay.map((e) => html`<p key=${e.start + e.summary} class="chip tint" style="margin:0 6px 8px 0;white-space:normal">${e.summary}</p>`)}
+      ${timed.map((e, i) => { const next = timed[i + 1], idle = next && new Date(next.start) - new Date(e.end) >= 90 * 6e4; return html`<div key=${e.start + e.summary}><div class=${`ev ${new Date(e.end) < now ? 'past' : ''}`}><span class="t num">${time(e.start)}</span><div class="b"><b style="font-size:17px">${e.summary}</b><p class="note">${gap(e.start, e.end)}${e.location ? `, ${e.location.split('\n')[0].split(',')[0]}` : ''}</p></div></div>${idle && html`<p class="free">Free for ${gap(e.end, next.start)}</p>`}</div>`; })}</div>`
+      : html`<p class="dim">The day’s yours.</p>`)}<//>
+    <div>${todo.length > 0 && html`<h2>To do</h2>${todo.map((t) => html`<${Check} key=${t.id} on=${t.done} label=${t.text} sub=${ymd(t.due ?? t.remindAt) < sel ? `From ${when(t.due ?? t.remindAt)}` : t.remindAt ? time(t.remindAt) : ''} onPress=${(done) => act('tick', { id: t.id, done }, { undo: ['tick', { id: t.id, done: !done }] })} />`)}`}<div style="margin-top:12px"><${AddTask} day=${sel} /></div></div></div>`;
+};
+const Root = ({ data, status }) => { const [sel, set] = useState(ymd()); return html`<${Week} data=${data} status=${status} sel=${sel} set=${set} />`; };
+view(({ data, status }) => html`<${Root} data=${data} status=${status} />`);
+</script>

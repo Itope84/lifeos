@@ -1,0 +1,32 @@
+<style>
+  .now { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .now h1 { font-size: 42px; line-height: 1.08; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .dots { display: flex; gap: 6px; } .dots i { height: 6px; flex: 1; max-width: 44px; border-radius: 9px; background: var(--fill2); } .dots i.past { background: var(--tint); }
+</style>
+<script>
+const Needs = ({ data, status, state }) => {
+  const today = ymd(), st = state.day === today ? state : {}, later = st.later ?? [], seen = st.seen ?? 0;
+  const tasks = (data.tasks ?? []).filter((t) => !t.done && t.kind !== 'later');
+  const dueOn = (t) => t.due ?? t.remindAt;
+  const ids = new Set(tasks.map((t) => t.id));
+  const all = [
+    ...tasks.filter((t) => dueOn(t) && days(dueOn(t)) <= 0).sort((a, b) => dueOn(a).localeCompare(dueOn(b))).map((t) => ({ id: t.id, task: t, text: t.text, sub: days(dueOn(t)) < 0 ? `Was due ${when(dueOn(t))}` : t.remindAt ? `Today at ${time(t.remindAt)}` : 'Today', from: 'Your tasks', icon: 'check-circle' })),
+    ...(data.board?.needsYou ?? []).filter((x) => !x.taskId || !ids.has(x.taskId)).map((x) => ({ id: `b-${x.text}`, text: x.text, sub: x.detail, from: x.from ?? 'Your morning brief', icon: 'sun-horizon' })),
+    ...tasks.filter((t) => !dueOn(t)).map((t) => ({ id: t.id, task: t, text: t.text, sub: 'No date', from: 'Your tasks', icon: 'check-circle' })),
+  ];
+  const left = all.filter((x) => !later.includes(x.id)), x = left[0];
+  const missing = ['tasks', 'board'].filter((k) => status[k] && status[k].state !== 'ok' && data[k] === undefined);
+  const skip = () => save({ day: today, later: [...later, x.id], seen: seen + 1 });
+  const go = async (verb, inputs, undo) => { const r = await act(verb, inputs, { undo }); if (!['failed', 'refused', 'practice'].includes(r.status)) save({ day: today, later, seen: seen + 1 }); return r; };
+  const warn = missing.length > 0 && html`<p class="note center">Couldn’t check ${missing.map((k) => ({ tasks: 'your tasks', board: 'the morning brief' })[k]).join(' or ')}, so there may be more.</p>`;
+  if (!Object.keys(data).length && !missing.length) return html`<div class="screen"><div class="wait grow"></div></div>`;
+  if (!x) return html`<div class="screen"><${Empty} icon=${missing.length ? 'plugs' : 'coffee'} title=${missing.length ? 'Nothing else I can see' : 'Nothing needs you'} text=${later.length ? `You left ${plural(later.length, 'thing')} for later.` : missing.length ? '' : 'Go and do something nice.'}>${later.length > 0 && html`<${Button} onPress=${() => save({ day: today, later: [], seen: 0 })}>Go through them again<//>`}<//>${warn}</div>`;
+  const total = seen + left.length;
+  return html`<div class="screen"><div class="dots" aria-label=${`${left.length} left`}>${total <= 9 ? Array.from({ length: total }, (_, i) => html`<i key=${i} class=${i < seen ? 'past' : ''}></i>`) : html`<span class="note num">${left.length} left</span>`}</div>
+    <div class="now appear" key=${x.id}><p class="row dim" style="gap:8px;font-weight:580"><${Icon} name=${x.icon} size=${20} class="tint" />${x.from}</p><h1>${x.text}</h1>${x.sub && html`<p class="dim" style="font-size:18px">${x.sub}</p>`}${x.task?.note && html`<p style="font-size:17px">${x.task.note}</p>`}</div>
+    ${x.task ? html`<${Button} big tone="main" icon="check" onPress=${() => go('done', { id: x.task.id, done: true }, ['done', { id: x.task.id, done: false }])}>Done<//>
+      <div class="row">${[['tomorrow', 'Tomorrow'], ['week', 'Next week']].map(([v, l]) => html`<${Button} key=${v} class="grow" onPress=${() => go(v, { id: x.task.id }, x.task.due ? ['due', { id: x.task.id, due: x.task.due }] : undefined)}>${l}<//>`)}<${Button} class="grow" onPress=${skip}>Skip<//></div>`
+      : html`<${Button} big tone="main" onPress=${skip}>Got it<//><p class="note center">From this morning’s brief</p>`}${warn}</div>`;
+};
+view((v) => html`<${Needs} ...${v} />`);
+</script>

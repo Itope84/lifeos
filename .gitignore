@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.expo/
+expo-env.d.ts
+apps/app/android/
+secrets/
+.DS_Store
+apps/ios/build/
+apps/asr/.build/
+apps/asr/.swiftpm/
+apps/app/dist-*/

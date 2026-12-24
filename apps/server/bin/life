@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// The LifeOS apps from an agent's shell (Code Mode). Plain Node, no dependencies.
+//   life apps                         the apps this chat can use
+//   life help <app> [tool]            an app's tools, or one tool in full
+//   life <app> <tool> ['<json>']      run a tool (writes wait for the person's approval)
+// Needs LIFE_KEY (the chat's key, in the message header) and LIFE_URL (set by LifeOS).
+const [a, b, c] = process.argv.slice(2);
+const key = process.env.LIFE_KEY;
+const base = process.env.LIFE_URL ?? 'http://127.0.0.1:8861';
+if (!key) fail('Set LIFE_KEY to the key in the message header: LIFE_KEY=<key> life ...');
+if (!a) fail("Usage: life apps | life help <app> [tool] | life <app> <tool> ['<json>']");
+
+let path;
+let body;
+if (a === 'apps') path = '/life/apps';
+else if (a === 'help') {
+  if (!b) fail('Usage: life help <app> [tool]');
+  path = `/life/${enc(b)}${c ? `/${enc(c)}` : ''}`;
+} else {
+  if (!b) fail(`Usage: life ${a} <tool> ['<json>']. See: life help ${a}`);
+  path = `/life/${enc(a)}/${enc(b)}`;
+  try {
+    body = JSON.stringify(c ? JSON.parse(c) : {});
+  } catch {
+    fail(`The arguments must be JSON, e.g. life ${a} ${b} '{"id": 3}'`);
+  }
+}
+
+const res = await fetch(base + path, {
+  method: body === undefined ? 'GET' : 'POST',
+  headers: { 'x-life-key': key, ...(body ? { 'content-type': 'application/json' } : {}) },
+  body,
+}).catch((e) => fail(`LifeOS isn't answering (${e.message}).`));
+const text = await res.text();
+process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
+process.exit(res.ok ? 0 : 1);
+
+function enc(s) {
+  return encodeURIComponent(s);
+}
+function fail(msg) {
+  process.stderr.write(`${msg}\n`);
+  process.exit(2);
+}

@@ -1,0 +1,27 @@
+{
+  "name": "lifeos",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "dev:server": "pnpm --filter @lifeos/server dev",
+    "start:server": "pnpm --filter @lifeos/server start",
+    "dev:app": "pnpm --filter @lifeos/app web",
+    "build:app": "pnpm --filter @lifeos/app build:web",
+    "cli": "pnpm --filter @lifeos/server cli",
+    "check:api": "pnpm --filter @lifeos/server exec vitest run src/openapi.test.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^22",
+    "typescript": "~5.9.3"
+  }
+}

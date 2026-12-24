@@ -1,0 +1,40 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!apps/app/dist-*",
+      "!apps/android",
+      "!**/*.gen.ts",
+      "!data",
+      "!docs",
+      "!**/coverage",
+      "!**/.expo",
+      "!apps/app/public/sw.js",
+      "!apps/app/android",
+      "!apps/ios",
+      "!apps/asr",
+      "!**/android/build",
+      "!.beads"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none"
+    }
+  }
+}
